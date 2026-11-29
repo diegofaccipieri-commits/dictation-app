@@ -71,6 +71,18 @@ Guardados em `UserDefaults` do calendário, chave `settings`, JSON em texto. Pad
 2. `false` ou ausente: registra-se no login (`SMAppService.mainApp`) e roda.
 3. `true`: remove o registro do login e encerra.
 
+### Timers, cronômetro e alarmes (Diego, 2026-11-29)
+
+O painel do clique esquerdo tem abas: Calendário, Timers, Cronômetro, Alarmes. Abre na última aba usada; o tamanho do painel é o mesmo em todas.
+
+1. Timers: vários ao mesmo tempo, cada um com nome opcional e som. Atalhos de 1, 5, 10, 15 e 30 minutos; "+" abre o formulário (horas, minutos, segundos, nome, som). Cada timer pode ser pausado, retomado e apagado. "Recentes" guarda os 6 últimos, sem repetir, para iniciar de novo com um clique.
+2. Cronômetro: iniciar, parar, volta, zerar; centésimos; lista de voltas com a mais rápida em verde e a mais lenta em vermelho (a partir de duas voltas fechadas).
+3. Alarmes: hora, nome opcional, dias da semana em que repete (nenhum: toca uma vez e desliga), som, liga e desliga. Clique no alarme para editar ou apagar.
+4. Barra de menu: enquanto algo conta, a placa ganha `⏱ 4:32` depois dos relógios: o timer rodando que termina primeiro ou, sem timer, o cronômetro. Nesse período a barra atualiza a cada segundo, mesmo com os segundos desligados.
+5. Aviso: som em repetição e uma janela flutuante no topo da tela até dispensar. Timer: "Repetir" e "Parar". Alarme: "Soneca" (9 minutos) e "Parar". O som para sozinho depois de 10 minutos; a janela fica.
+6. Tudo é gravado na chave `tools` (JSON). Timers e cronômetro continuam contando com o app fechado; um timer que terminou com o app fechado ou com o Mac dormindo toca ao voltar.
+7. Alarmes só tocam com o Mac acordado e o app aberto. Alarme perdido por mais de 60 segundos não toca atrasado; o de uma vez só é desligado.
+
 ## DictationApp
 
 1. Opção nova em Configurações: "Calendário na barra de menu", ligada por padrão (`calendarCompanionEnabled`).
@@ -88,7 +100,7 @@ Guardados em `UserDefaults` do calendário, chave `settings`, JSON em texto. Pad
 
 ## Fora do escopo
 
-Mais de 4 relógios, eventos na grade, escolha de cores, segundos, desinstalação automática do calendário.
+Acordar o Mac para tocar um alarme, sons próprios, mais de 4 relógios, eventos na grade, escolha de cores, segundos, desinstalação automática do calendário.
 
 ## Testes
 

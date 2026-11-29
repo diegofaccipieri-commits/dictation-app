@@ -16,7 +16,8 @@ public enum MenuBarText {
         }
     }
 
-    public static func pieces(now: Date, systemCalendar: Calendar, settings: Settings) -> [Piece] {
+    /// `extra` é a contagem de um timer ou do cronômetro em andamento, mostrada depois dos relógios.
+    public static func pieces(now: Date, systemCalendar: Calendar, settings: Settings, extra: String? = nil) -> [Piece] {
         var pieces: [Piece] = []
         var main = "\(systemCalendar.component(.day, from: now))"
         if settings.showsDate {
@@ -43,12 +44,13 @@ public enum MenuBarText {
                 main = ""
             }
         }
+        if let extra { main += "  ⏱ \(extra)" }
         if !main.isEmpty { pieces.append(.main(main)) }
         return pieces
     }
 
-    public static func plain(now: Date, systemCalendar: Calendar, settings: Settings) -> String {
-        pieces(now: now, systemCalendar: systemCalendar, settings: settings).map(\.text).joined()
+    public static func plain(now: Date, systemCalendar: Calendar, settings: Settings, extra: String? = nil) -> String {
+        pieces(now: now, systemCalendar: systemCalendar, settings: settings, extra: extra).map(\.text).joined()
     }
 
     /// Devolve a hora e, em 12h, "AM" ou "PM". Fuso inválido: "--:--" sem período.

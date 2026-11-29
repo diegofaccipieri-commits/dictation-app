@@ -154,3 +154,14 @@ func calendar(_ zone: String, identifier: Calendar.Identifier = .gregorian) -> C
             == "Dom Nov 29 - 1:30 SP")
     }
 }
+
+@Suite struct MenuBarTextExtraTests {
+    @Test func runningCountShowsAfterTheClocks() {
+        let settings = Settings(clocks: [Clock(zoneID: "America/Toronto", label: "TO")], showsDate: false, showsSeconds: false)
+        let now = utc("2026-11-28T01:41:00Z")
+        #expect(MenuBarText.pieces(now: now, systemCalendar: calendar("America/Toronto"), settings: settings, extra: "4:32")
+            == [.main("27 - 20:41"), .small(" TO"), .main("  ⏱ 4:32")])
+        #expect(MenuBarText.plain(now: now, systemCalendar: calendar("America/Toronto"), settings: settings, extra: nil)
+            == "27 - 20:41 TO")
+    }
+}

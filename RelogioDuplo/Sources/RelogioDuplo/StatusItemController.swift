@@ -9,6 +9,7 @@ final class StatusItemController: NSObject {
     private var panel: NSPanel?
     private var outsideClickMonitor: Any?
     private var citiesWindow: NSWindow?
+    private let rings: RingController
 
     private static let autosaveName = "RelogioDuplo"
 
@@ -21,7 +22,9 @@ final class StatusItemController: NSObject {
 
     init(model: AppModel) {
         self.model = model
+        rings = RingController(model: model)
         super.init()
+        model.onRing = { [rings] in rings.add($0) }
         // Nome fixo: a posição escolhida com Command + arrastar sobrevive a reinícios e atualizações.
         statusItem.autosaveName = Self.autosaveName
         if let button = statusItem.button {
@@ -63,7 +66,7 @@ final class StatusItemController: NSObject {
     private func openCalendar() {
         guard let button = statusItem.button, let buttonWindow = button.window else { return }
         // View nova a cada abertura: o calendário sempre volta ao mês atual.
-        let hosting = NSHostingView(rootView: CalendarPopover(model: model))
+        let hosting = NSHostingView(rootView: PanelView(model: model))
         let size = hosting.fittingSize
 
         let background = NSVisualEffectView(frame: NSRect(origin: .zero, size: size))
@@ -181,14 +184,4 @@ final class StatusItemController: NSObject {
 /// Painel sem borda que aceita foco, para os botões do calendário responderem ao primeiro clique.
 private final class CalendarPanel: NSPanel {
     override var canBecomeKey: Bool { true }
-}
-
-private struct CalendarPopover: View {
-    let model: AppModel
-
-    var body: some View {
-        CalendarView(today: model.now, redSunday: model.settings.redSunday)
-            .padding(12)
-            .fixedSize()
-    }
 }
