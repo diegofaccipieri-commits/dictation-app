@@ -25,7 +25,6 @@ final class StatusItemController: NSObject {
         rings = RingController(model: model)
         super.init()
         model.onRing = { [rings] in rings.add($0) }
-        rings.screen = { [weak self] in self?.statusItem.button?.window?.screen }
         // Nome fixo: a posição escolhida com Command + arrastar sobrevive a reinícios e atualizações.
         statusItem.autosaveName = Self.autosaveName
         if let button = statusItem.button {
@@ -45,6 +44,8 @@ final class StatusItemController: NSObject {
     }
 
     @objc private func clicked() {
+        // Com algo tocando, qualquer clique no relógio é "parar".
+        if rings.isRinging { return rings.stopAll() }
         let event = NSApp.currentEvent
         if event?.type == .rightMouseUp || event?.modifierFlags.contains(.control) == true {
             showMenu()

@@ -11,8 +11,19 @@ final class RingController {
     private static let maxSoundSeconds: TimeInterval = 600
 
     private let model: AppModel
-    /// Tela onde está o item da barra; o aviso aparece nela.
-    var screen: () -> NSScreen? = { nil }
+    var isRinging: Bool { !state.rings.isEmpty }
+
+    /// Para tudo de uma vez: é o que o clique no relógio da barra faz enquanto algo toca.
+    func stopAll() {
+        state.rings.removeAll()
+        update()
+    }
+
+    /// O aviso aparece na tela onde o mouse está: com mais de um monitor, é onde a pessoa está olhando.
+    private var screen: NSScreen? {
+        let mouse = NSEvent.mouseLocation
+        return NSScreen.screens.first { $0.frame.contains(mouse) } ?? NSScreen.main ?? NSScreen.screens.first
+    }
     private let state = RingState()
     private var window: NSPanel?
     private var sound: NSSound?
@@ -112,7 +123,7 @@ final class RingController {
         background.addSubview(hosting)
         panel.contentView = background
 
-        let screen = (self.screen() ?? NSScreen.main ?? NSScreen.screens.first)?.visibleFrame ?? .zero
+        let screen = self.screen?.visibleFrame ?? .zero
         panel.setFrame(
             NSRect(x: screen.midX - size.width / 2, y: screen.maxY - size.height - 10, width: size.width, height: size.height),
             display: true)
