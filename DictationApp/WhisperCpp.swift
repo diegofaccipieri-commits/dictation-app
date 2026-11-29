@@ -288,7 +288,7 @@ class WhisperCppServer {
     static func defaultPrompt(for language: String) -> String {
         switch language {
         case "pt":
-            return "Ditado em português do Brasil. Use palavras completas, ortografia correta e pontuação adequada. Preserve nomes próprios, marcas e termos técnicos em inglês quando forem ditos."
+            return "Ditado em português do Brasil. Use palavras completas, ortografia correta e pontuação adequada. Preserve nomes próprios, marcas e termos técnicos em inglês quando forem ditos. Nome frequente: Sileide."
         case "en":
             return "Dictation in English. Use complete words, correct spelling and proper punctuation."
         case "es":

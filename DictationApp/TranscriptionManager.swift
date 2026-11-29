@@ -316,9 +316,9 @@ enum TextCleaner {
     }
 
     /// Nomes que os motores escrevem errado por ouvirem como inglês. Grafias tiradas do registro
-    /// de diagnóstico do Diego: "Sileide" saía "c-lady" e "Cileide".
+    /// de diagnóstico do Diego: "Sileide" saía "c-lady", "Cileide" e "Selay de".
     private static let nameFixes: [(pattern: String, name: String)] = [
-        ("\\bc[ -]?lad(?:y|ie)\\b|\\bcileide\\b", "Sileide"),
+        ("\\bc[ -]?lad(?:y|ie)\\b|\\bcileide\\b|\\bselay(?:[ -]de)?\\b", "Sileide"),
     ]
 
     static func fixNames(_ text: String) -> String {
