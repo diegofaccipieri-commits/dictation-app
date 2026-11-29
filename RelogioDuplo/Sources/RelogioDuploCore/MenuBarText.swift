@@ -16,6 +16,11 @@ public enum MenuBarText {
         }
     }
 
+    /// O que separa a data, cada relógio e a contagem. Na barra cada trecho vira uma placa
+    /// própria (ver `MenuBarImage`); o texto corrido é o que a acessibilidade lê.
+    public static let separator = " - "
+    public static let extraSeparator = "  "
+
     /// `extra` é a contagem de um timer ou do cronômetro em andamento, mostrada depois dos relógios.
     public static func pieces(now: Date, systemCalendar: Calendar, settings: Settings, extra: String? = nil) -> [Piece] {
         var pieces: [Piece] = []
@@ -36,7 +41,7 @@ public enum MenuBarText {
         for clock in settings.clocks {
             let (time, period) = time(
                 now, zoneID: clock.zoneID, uses24Hour: settings.uses24Hour, showsSeconds: settings.showsSeconds)
-            main += " - \(time)"
+            main += "\(separator)\(time)"
             let small = [period, clock.label].filter { !$0.isEmpty }.joined(separator: " ")
             if !small.isEmpty {
                 pieces.append(.main(main))
@@ -44,7 +49,7 @@ public enum MenuBarText {
                 main = ""
             }
         }
-        if let extra { main += "  ⏱ \(extra)" }
+        if let extra { main += "\(extraSeparator)⏱ \(extra)" }
         if !main.isEmpty { pieces.append(.main(main)) }
         return pieces
     }

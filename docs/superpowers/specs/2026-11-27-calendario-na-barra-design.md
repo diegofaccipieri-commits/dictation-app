@@ -71,6 +71,10 @@ Guardados em `UserDefaults` do calendário, chave `settings`, JSON em texto. Pad
 2. `false` ou ausente: registra-se no login (`SMAppService.mainApp`) e roda.
 3. `true`: remove o registro do login e encerra.
 
+### Placas soltas (Diego, 2026-11-29)
+
+Na barra, a data, cada cidade e a contagem ficam cada uma em sua própria placa, com um pequeno vão entre elas, sem símbolo separador. O texto lido pela acessibilidade continua corrido, com " - " entre os trechos.
+
 ### Timers, cronômetro e alarmes (Diego, 2026-11-29)
 
 O painel do clique esquerdo tem abas: Calendário, Timers, Cronômetro, Alarmes. Abre na última aba usada; o tamanho do painel é o mesmo em todas.
