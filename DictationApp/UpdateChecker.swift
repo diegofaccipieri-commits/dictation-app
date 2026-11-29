@@ -11,7 +11,7 @@ class UpdateChecker {
     private static let declinedAtKey = "updateDeclinedAt"
     /// Intervalo da busca automática com o app aberto. O app fica dias na barra sem reiniciar;
     /// sem isto o aviso de versão nova só chegava na próxima abertura.
-    private static let periodicInterval: TimeInterval = 3 * 3600
+    private static let periodicInterval: TimeInterval = 3600
     /// Depois de um "Later", a busca automática só volta a oferecer a mesma versão passado este tempo.
     private static let declineQuietPeriod: TimeInterval = 20 * 3600
     private static var periodicTimer: Timer?
