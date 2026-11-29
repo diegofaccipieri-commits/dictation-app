@@ -297,6 +297,22 @@ public struct ClockTools: Codable, Equatable, Sendable {
         return stopwatch.isRunning ? DurationText.elapsed(stopwatch.elapsed(at: now)) : nil
     }
 
+    /// Quando o texto da barra muda de novo. A contagem vira o segundo no ritmo dela,
+    /// não no do relógio de parede; sem isto a barra fica até um segundo atrás do painel.
+    public func nextBarChange(after now: Date) -> Date? {
+        let untilChange: TimeInterval
+        if let soonest = timers.filter(\.isRunning).map({ $0.remaining(at: now) }).min() {
+            let fraction = soonest - soonest.rounded(.down)
+            untilChange = fraction > 0 ? fraction : 1
+        } else if stopwatch.isRunning {
+            let elapsed = stopwatch.elapsed(at: now)
+            untilChange = 1 - (elapsed - elapsed.rounded(.down))
+        } else {
+            return nil
+        }
+        return now.addingTimeInterval(untilChange)
+    }
+
     public mutating func startTimer(duration: TimeInterval, label: String, sound: String, at now: Date) {
         guard duration > 0 else { return }
         timers.append(CountdownTimer(label: label, duration: duration, sound: sound, startedAt: now))

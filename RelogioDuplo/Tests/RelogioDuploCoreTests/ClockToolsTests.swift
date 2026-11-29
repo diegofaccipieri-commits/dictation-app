@@ -297,3 +297,28 @@ private let t0 = utc("2026-11-29T15:00:00Z") // domingo, 10:00 em Toronto
         #expect(tools.timers.isEmpty && tools.recents.isEmpty)
     }
 }
+
+@Suite struct BarChangeTests {
+    let t0 = Date(timeIntervalSinceReferenceDate: 1000.25)
+
+    @Test func nothingCountingMeansNoChange() {
+        #expect(ClockTools().nextBarChange(after: t0) == nil)
+    }
+
+    @Test func stopwatchChangesOnItsOwnSeconds() {
+        var tools = ClockTools()
+        tools.stopwatch.start(at: t0)
+        let later = t0.addingTimeInterval(2.7)
+        let change = tools.nextBarChange(after: later)!
+        #expect(abs(change.timeIntervalSince(t0) - 3) < 1e-6)
+    }
+
+    @Test func timerChangesWhenRemainingCrossesASecond() {
+        var tools = ClockTools()
+        tools.startTimer(duration: 60, label: "", sound: "Glass", at: t0)
+        let change = tools.nextBarChange(after: t0.addingTimeInterval(2.7))!
+        #expect(abs(change.timeIntervalSince(t0) - 3) < 1e-6)
+        let whole = tools.nextBarChange(after: t0.addingTimeInterval(5))!
+        #expect(abs(whole.timeIntervalSince(t0) - 6) < 1e-6)
+    }
+}

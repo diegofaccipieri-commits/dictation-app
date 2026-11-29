@@ -142,7 +142,11 @@ final class AppModel {
 
     private func schedule() {
         timer?.invalidate()
-        let next = Timer(fire: MinuteTicker.nextFire(after: Date(), everySecond: settings.showsSeconds || tools.needsSecondTick), interval: 0, repeats: false) { [weak self] _ in
+        let now = Date()
+        var fire = MinuteTicker.nextFire(after: now, everySecond: settings.showsSeconds)
+        // Folga mínima para o arredondamento cair do lado certo da virada.
+        if let change = tools.nextBarChange(after: now)?.addingTimeInterval(0.004) { fire = min(fire, change) }
+        let next = Timer(fire: fire, interval: 0, repeats: false) { [weak self] _ in
             Task { @MainActor in self?.refresh() }
         }
         RunLoop.main.add(next, forMode: .common)
