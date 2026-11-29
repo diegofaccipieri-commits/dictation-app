@@ -36,6 +36,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         requestAccessibilityAndSetupFnKey()
         // Check for updates silently on launch.
         UpdateChecker.checkForUpdates(userInitiated: false)
+        // E de tempos em tempos com o app aberto, fora de gravação.
+        UpdateChecker.isBusy = { [weak self] in
+            guard let self else { return false }
+            return self.meetingRecording || self.fnMonitor.isRecording
+        }
+        UpdateChecker.startPeriodicChecks()
         // Instala, atualiza e inicia o calendário de barra de menu embutido.
         CalendarCompanion.sync()
     }

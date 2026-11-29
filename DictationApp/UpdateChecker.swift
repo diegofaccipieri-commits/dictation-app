@@ -7,11 +7,41 @@ class UpdateChecker {
     static let currentVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.0"
     private static let lastUpdateAttemptKey = "lastUpdateAttemptVersion"
 
-    // Call on launch (silent) and from menu (userInitiated shows "already up to date" alert).
-    static func checkForUpdates(userInitiated: Bool = false) {
+    private static let declinedVersionKey = "updateDeclinedVersion"
+    private static let declinedAtKey = "updateDeclinedAt"
+    /// Intervalo da busca automática com o app aberto. O app fica dias na barra sem reiniciar;
+    /// sem isto o aviso de versão nova só chegava na próxima abertura.
+    private static let periodicInterval: TimeInterval = 3 * 3600
+    /// Depois de um "Later", a busca automática só volta a oferecer a mesma versão passado este tempo.
+    private static let declineQuietPeriod: TimeInterval = 20 * 3600
+    private static var periodicTimer: Timer?
+    private static var isPrompting = false
+    /// O app informa se está gravando (ditado ou reunião); o aviso automático espera a próxima rodada.
+    static var isBusy: () -> Bool = { false }
+
+    /// Liga a busca automática periódica. Chamar uma vez, na abertura.
+    static func startPeriodicChecks() {
+        periodicTimer?.invalidate()
+        let timer = Timer(timeInterval: periodicInterval, repeats: true) { _ in
+            checkForUpdates(userInitiated: false, periodic: true)
+        }
+        timer.tolerance = 300
+        RunLoop.main.add(timer, forMode: .common)
+        periodicTimer = timer
+    }
+
+    /// A busca automática pode oferecer esta versão agora? (Função pura, para teste.)
+    static func mayOffer(_ latest: String, declinedVersion: String?, declinedAt: Date?, now: Date) -> Bool {
+        guard declinedVersion == latest, let declinedAt else { return true }
+        return now.timeIntervalSince(declinedAt) >= declineQuietPeriod
+    }
+
+    // Call on launch (silent), periodically (silent) and from menu (userInitiated shows "already up to date" alert).
+    static func checkForUpdates(userInitiated: Bool = false, periodic: Bool = false) {
+        if periodic && (isPrompting || isBusy()) { return }
         // Anti-loop: if we just updated TO this version, skip the automatic check.
         // Manual checks (userInitiated) always proceed.
-        if !userInitiated {
+        if !userInitiated && !periodic {
             let lastAttempt = UserDefaults.standard.string(forKey: lastUpdateAttemptKey) ?? ""
             if lastAttempt == currentVersion {
                 NSLog("DictationApp: skipping auto-update check — already attempted update to %@", currentVersion)
@@ -40,7 +70,18 @@ class UpdateChecker {
                 let zipAsset   = assets.first { ($0["name"] as? String)?.hasSuffix(".zip") == true }
                 let downloadURL = zipAsset?["browser_download_url"] as? String
 
-                DispatchQueue.main.async { promptUpdate(from: current, to: latest, downloadURL: downloadURL) }
+                DispatchQueue.main.async {
+                    let defaults = UserDefaults.standard
+                    guard !isPrompting else { return }
+                    // Na abertura o aviso aparece sempre; só a busca periódica respeita o "Later".
+                    if periodic {
+                        guard !isBusy() else { return }
+                        guard mayOffer(
+                            latest, declinedVersion: defaults.string(forKey: declinedVersionKey),
+                            declinedAt: defaults.object(forKey: declinedAtKey) as? Date, now: Date()) else { return }
+                    }
+                    promptUpdate(from: current, to: latest, downloadURL: downloadURL)
+                }
             } else if userInitiated {
                 DispatchQueue.main.async {
                     showAlert(title: "Up to Date", message: "You're running the latest version (\(current)).")
@@ -62,7 +103,15 @@ class UpdateChecker {
         alert.addButton(withTitle: "Install Update")
         alert.addButton(withTitle: "Later")
 
-        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        isPrompting = true
+        NSApp.activate(ignoringOtherApps: true)
+        let response = alert.runModal()
+        isPrompting = false
+        guard response == .alertFirstButtonReturn else {
+            UserDefaults.standard.set(latest, forKey: declinedVersionKey)
+            UserDefaults.standard.set(Date(), forKey: declinedAtKey)
+            return
+        }
 
         if let urlString = downloadURL, let url = URL(string: urlString) {
             // Mark target version so the relaunched app skips one auto-check (anti-loop).
