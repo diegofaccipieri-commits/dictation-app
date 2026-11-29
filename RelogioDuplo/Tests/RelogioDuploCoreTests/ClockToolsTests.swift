@@ -148,6 +148,21 @@ private let t0 = utc("2026-11-29T15:00:00Z") // domingo, 10:00 em Toronto
         #expect(alarm.nextFire(after: t0, calendar: toronto) == utc("2026-11-30T15:00:00Z"))
     }
 
+    @Test func valuesOutOfRangeOnDiskAreRepaired() {
+        let id = UUID().uuidString
+        let json = """
+        {"timers":[{"id":"\(id)","label":"","duration":60,"sound":"Glass"},
+                   {"id":"\(UUID().uuidString)","label":"","duration":60,"sound":"Glass","endsAt":100,"pausedRemaining":5}],
+         "recents":[],
+         "alarms":[{"id":"\(id)","hour":99,"minute":-3,"label":"","weekdays":[0,2,42],"isEnabled":true,"sound":"Glass"}]}
+        """
+        let tools = ClockTools.decode(json)
+        #expect(tools.timers.count == 1)
+        #expect(tools.timers.first?.isRunning == true && tools.timers.first?.pausedRemaining == nil)
+        #expect(tools.alarms.first?.hour == 23 && tools.alarms.first?.minute == 0)
+        #expect(tools.alarms.first?.weekdays == [2])
+    }
+
     @Test func oneShotTurnsOffAfterFiringButNotAfterASnooze() {
         var alarm = Alarm(hour: 10, minute: 0, label: "")
         alarm.snooze(at: t0)

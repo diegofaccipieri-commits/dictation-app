@@ -11,6 +11,8 @@ final class RingController {
     private static let maxSoundSeconds: TimeInterval = 600
 
     private let model: AppModel
+    /// Tela onde está o item da barra; o aviso aparece nela.
+    var screen: () -> NSScreen? = { nil }
     private let state = RingState()
     private var window: NSPanel?
     private var sound: NSSound?
@@ -26,6 +28,8 @@ final class RingController {
     }
 
     private func dismiss(_ ring: Ring) {
+        // Saiu o aviso que estava tocando: o som passa a ser o do próximo da fila.
+        if state.rings.first?.id == ring.id { stopSound() }
         state.rings.removeAll { $0.id == ring.id }
         update()
     }
@@ -108,7 +112,7 @@ final class RingController {
         background.addSubview(hosting)
         panel.contentView = background
 
-        let screen = (NSScreen.main ?? NSScreen.screens.first)?.visibleFrame ?? .zero
+        let screen = (self.screen() ?? NSScreen.main ?? NSScreen.screens.first)?.visibleFrame ?? .zero
         panel.setFrame(
             NSRect(x: screen.midX - size.width / 2, y: screen.maxY - size.height - 10, width: size.width, height: size.height),
             display: true)

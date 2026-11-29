@@ -151,6 +151,7 @@ private struct AlarmForm: View {
                 }
                 .keyboardShortcut(.defaultAction)
             }
+            .focusable(false)
         }
     }
 }

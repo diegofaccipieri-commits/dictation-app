@@ -25,6 +25,7 @@ final class StatusItemController: NSObject {
         rings = RingController(model: model)
         super.init()
         model.onRing = { [rings] in rings.add($0) }
+        rings.screen = { [weak self] in self?.statusItem.button?.window?.screen }
         // Nome fixo: a posição escolhida com Command + arrastar sobrevive a reinícios e atualizações.
         statusItem.autosaveName = Self.autosaveName
         if let button = statusItem.button {

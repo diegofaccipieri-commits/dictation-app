@@ -35,7 +35,7 @@ public struct CountdownTimer: Codable, Equatable, Sendable, Identifiable {
     public var duration: TimeInterval
     public var sound: String
     public private(set) var endsAt: Date?
-    public private(set) var pausedRemaining: TimeInterval?
+    public fileprivate(set) var pausedRemaining: TimeInterval?
 
     public init(id: UUID = UUID(), label: String, duration: TimeInterval, sound: String = "Glass", startedAt: Date) {
         self.id = id
@@ -254,7 +254,28 @@ public struct ClockTools: Codable, Equatable, Sendable {
 
     public static func decode(_ json: String?) -> ClockTools {
         guard let data = json?.data(using: .utf8) else { return ClockTools() }
-        return (try? JSONDecoder().decode(ClockTools.self, from: data)) ?? ClockTools()
+        guard var tools = try? JSONDecoder().decode(ClockTools.self, from: data) else { return ClockTools() }
+        tools.repair()
+        return tools
+    }
+
+    /// O que vem do disco não passou pelos `init`: conserta valores fora da faixa e
+    /// descarta timers em estado impossível, para nada ficar preso sem tocar.
+    private mutating func repair() {
+        alarms = alarms.map { alarm in
+            var fixed = alarm
+            fixed.hour = min(max(alarm.hour, 0), 23)
+            fixed.minute = min(max(alarm.minute, 0), 59)
+            fixed.weekdays = alarm.weekdays.filter { (1...7).contains($0) }
+            return fixed
+        }
+        timers = timers.compactMap { timer in
+            guard timer.duration.isFinite else { return nil }
+            var fixed = timer
+            if timer.endsAt != nil { fixed.pausedRemaining = nil }
+            else if timer.pausedRemaining == nil { return nil }
+            return fixed
+        }
     }
 
     public func encoded() -> String {

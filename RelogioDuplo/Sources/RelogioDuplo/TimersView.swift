@@ -109,7 +109,9 @@ private struct NewTimerForm: View {
     @State private var label = ""
 
     private var duration: TimeInterval {
-        Double(max(0, hours) * 3600 + max(0, minutes) * 60 + max(0, seconds))
+// Limite por campo: número colado gigante não estoura a conta nem vira timer de séculos.
+        func part(_ value: Int, _ limit: Int) -> Double { Double(min(max(value, 0), limit)) }
+        return part(hours, 99) * 3600 + part(minutes, 5999) * 60 + part(seconds, 359_999)
     }
 
     var body: some View {
@@ -134,6 +136,7 @@ private struct NewTimerForm: View {
                 .keyboardShortcut(.defaultAction)
                 .disabled(duration <= 0)
             }
+            .focusable(false)
         }
     }
 
