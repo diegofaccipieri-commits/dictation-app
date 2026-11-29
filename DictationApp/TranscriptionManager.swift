@@ -312,14 +312,29 @@ enum TextCleaner {
         let joined = smartJoin(parts).trimmingCharacters(in: .whitespaces)
         let merged = WhisperCppServer.mergeFragmentedWords(joined)
         let dehalluced = stripHallucinations(merged)
-        return applyPunctuationCommands(dehalluced)
+        return fixNames(applyPunctuationCommands(dehalluced))
+    }
+
+    /// Nomes que os motores escrevem errado por ouvirem como inglês. Grafias tiradas do registro
+    /// de diagnóstico do Diego: "Sileide" saía "c-lady" e "Cileide".
+    private static let nameFixes: [(pattern: String, name: String)] = [
+        ("\\bc[ -]?lad(?:y|ie)\\b|\\bcileide\\b", "Sileide"),
+    ]
+
+    static func fixNames(_ text: String) -> String {
+        var fixed = text
+        for (pattern, name) in nameFixes {
+            fixed = fixed.replacingOccurrences(
+                of: pattern, with: name, options: [.regularExpression, .caseInsensitive])
+        }
+        return fixed
     }
 
     /// Cleanup for engines that already return one plain string (Apple live dictation): no Whisper token or
     /// hallucination stripping, just spoken punctuation commands and capitalization.
     static func cleanPlain(_ text: String) -> String {
         let collapsed = text.replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
-        return applyPunctuationCommands(collapsed.trimmingCharacters(in: .whitespacesAndNewlines))
+        return fixNames(applyPunctuationCommands(collapsed.trimmingCharacters(in: .whitespacesAndNewlines)))
     }
 
     private static func stripWhisperTokens(_ text: String) -> String {

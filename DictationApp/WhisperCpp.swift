@@ -263,6 +263,7 @@ class WhisperCppServer {
             // Disabled by default while we validate whether Whisper's direct output is already better.
             cleaned = WhisperCppServer.mergeFragmentedWords(cleaned)
         }
+        cleaned = TextCleaner.fixNames(cleaned)
 
         NSLog("DictationApp: [WCPP] server returned %d chars: '%@'", cleaned.count, String(cleaned.prefix(100)))
         DictationDiagnostics.record("whisper_response", fields: [
