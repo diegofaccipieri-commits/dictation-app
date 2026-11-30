@@ -6,14 +6,14 @@ import Testing
     let ptBR = Locale(identifier: "pt_BR")
 
     @Test func containsRealCitiesOnly() {
-        let ids = Set(CityCatalog.all(locale: ptBR).map(\.zoneID))
+        let ids = Set(CityCatalog.all(locale: ptBR).dropFirst().map(\.zoneID))
         #expect(ids.contains("America/Toronto"))
         #expect(ids.contains("America/Sao_Paulo"))
         #expect(ids.filter { $0.hasPrefix("Etc/") || $0 == "GMT" || !$0.contains("/") }.isEmpty)
     }
 
     @Test func sortedByName() {
-        let names = CityCatalog.all(locale: ptBR).map(\.name)
+        let names = CityCatalog.all(locale: ptBR).dropFirst().map(\.name)
         #expect(names == names.sorted { $0.localizedStandardCompare($1) == .orderedAscending })
     }
 
@@ -38,5 +38,15 @@ import Testing
                       ("", ""), ("Port-au-Prince", "PAP"), ("A", "A"), ("Ho Chi Minh City Extra", "HCMC")])
     func suggestedLabel(name: String, expected: String) {
         #expect(CityCatalog.suggestedLabel(for: name) == expected)
+    }
+
+    @Test func utcVemPrimeiroComSiglaPropria() {
+        let all = CityCatalog.all(locale: ptBR)
+        #expect(all.first?.zoneID == "UTC")
+        #expect(all.filter { $0.zoneID == "UTC" }.count == 1)
+        #expect(CityCatalog.search("utc", in: all).first?.zoneID == "UTC")
+        #expect(CityCatalog.name(for: "UTC", locale: ptBR) == "UTC")
+        #expect(CityCatalog.suggestedLabel(for: "UTC") == "UTC")
+        #expect(TimeZone(identifier: "UTC")?.secondsFromGMT() == 0)
     }
 }

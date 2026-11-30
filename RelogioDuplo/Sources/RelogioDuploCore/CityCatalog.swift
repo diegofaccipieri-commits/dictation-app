@@ -8,10 +8,13 @@ public struct City: Equatable, Sendable, Identifiable {
 }
 
 public enum CityCatalog {
-    /// Todos os fusos do sistema que correspondem a uma cidade, ordenados por nome.
+    /// Horário universal, sem horário de verão. Vem primeiro na lista.
+    public static let utc = City(zoneID: "UTC", name: "UTC", region: "UTC")
+
+    /// UTC e depois todos os fusos do sistema que correspondem a uma cidade, ordenados por nome.
     public static func all(locale: Locale) -> [City] {
         let formatter = cityFormatter(locale: locale)
-        return TimeZone.knownTimeZoneIdentifiers
+        return [utc] + TimeZone.knownTimeZoneIdentifiers
             .filter { $0.contains("/") && !$0.hasPrefix("Etc/") }
             .map { id in
                 City(zoneID: id, name: name(for: id, formatter: formatter),
@@ -21,7 +24,8 @@ public enum CityCatalog {
     }
 
     public static func name(for zoneID: String, locale: Locale) -> String {
-        name(for: zoneID, formatter: cityFormatter(locale: locale))
+        if zoneID == utc.zoneID { return utc.name }
+        return name(for: zoneID, formatter: cityFormatter(locale: locale))
     }
 
     public static func search(_ query: String, in cities: [City]) -> [City] {
@@ -34,6 +38,7 @@ public enum CityCatalog {
 
     /// Iniciais das palavras ("São Paulo" vira "SP") ou as duas primeiras letras ("Toronto" vira "TO").
     public static func suggestedLabel(for name: String) -> String {
+        if name == utc.name { return "UTC" }
         let words = name.split(whereSeparator: { $0.isWhitespace || $0 == "-" })
         let raw = words.count > 1 ? String(words.compactMap(\.first)) : String(name.prefix(2))
         return Clock.cleanLabel(raw)
