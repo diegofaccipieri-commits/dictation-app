@@ -15,9 +15,9 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.31.15</string>
+	<string>1.31.16</string>
 	<key>CFBundleVersion</key>
-	<string>13115</string>
+	<string>13116</string>
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSAudioCaptureUsageDescription</key>
