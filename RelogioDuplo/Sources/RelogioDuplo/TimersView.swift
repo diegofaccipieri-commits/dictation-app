@@ -109,19 +109,22 @@ private struct NewTimerForm: View {
     @State private var label = ""
 
     private var duration: TimeInterval {
-// Limite por campo: número colado gigante não estoura a conta nem vira timer de séculos.
-        func part(_ value: Int, _ limit: Int) -> Double { Double(min(max(value, 0), limit)) }
-        return part(hours, 99) * 3600 + part(minutes, 5999) * 60 + part(seconds, 359_999)
+        Double(hours * 3600 + minutes * 60 + seconds)
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 8) {
             Text("Novo timer").font(.headline)
-            HStack(spacing: 4) {
-                field($hours, "Horas"); Text("h")
-                field($minutes, "Minutos"); Text("min")
-                field($seconds, "Segundos"); Text("s")
+            HStack(spacing: 2) {
+                WheelPicker(value: $hours, count: 24, name: "Horas"); unit("h")
+                WheelPicker(value: $minutes, count: 60, name: "Minutos"); unit("min")
+                WheelPicker(value: $seconds, count: 60, name: "Segundos"); unit("s")
             }
+            .frame(maxWidth: .infinity)
+            .background(
+                RoundedRectangle(cornerRadius: 6).fill(Color.primary.opacity(0.08))
+                    .frame(height: WheelPicker.rowHeight + 4)
+            )
             TextField("Nome (opcional)", text: $label)
                 .textFieldStyle(.roundedBorder)
             HStack { Text("Ao terminar"); Spacer(); SoundMenu(sounds: model.sounds, selection: $sound) }
@@ -140,11 +143,7 @@ private struct NewTimerForm: View {
         }
     }
 
-    private func field(_ value: Binding<Int>, _ name: String) -> some View {
-        TextField(name, value: value, format: .number)
-            .textFieldStyle(.roundedBorder)
-            .multilineTextAlignment(.trailing)
-            .frame(width: 40)
-            .accessibilityLabel(name)
+    private func unit(_ text: String) -> some View {
+        Text(text).font(.callout).foregroundStyle(.secondary).frame(width: 30, alignment: .leading)
     }
 }
