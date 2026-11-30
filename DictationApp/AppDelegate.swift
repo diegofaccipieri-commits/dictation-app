@@ -44,6 +44,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         UpdateChecker.startPeriodicChecks()
         // Instala, atualiza e inicia o calendário de barra de menu embutido.
         CalendarCompanion.sync()
+        // Baixa e instala o Colmeia uma única vez, para quem ainda não tem.
+        ColmeiaCompanion.installIfMissing(isBusy: UpdateChecker.isBusy)
     }
 
     // Clicking the Dock icon shows the main hub.

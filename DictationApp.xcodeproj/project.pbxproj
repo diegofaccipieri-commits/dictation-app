@@ -45,6 +45,7 @@
 		914EA6A02DC3169EC75C21A6 /* DictationApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 888388B0B045E88481C1043B /* DictationApp.swift */; };
 		9E3581F6A34F8C41C9A898C3 /* ClaudeTranslator.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3309DCEE8D721DB76A576EA /* ClaudeTranslator.swift */; };
 		A27AF33A1FB87FD4D02A53E9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9A88AA362405D41E5E904895 /* Assets.xcassets */; };
+		A4C556922F93AD9F10184C45 /* ColmeiaCompanion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8396F94D00E00EBAD974528C /* ColmeiaCompanion.swift */; };
 		BB1DDB4AF3C44BE3E97D2B22 /* VoiceMemosView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E36D9DB4BA4552E27E013B78 /* VoiceMemosView.swift */; };
 		BE53655D197466EE90B467EF /* whisper-server in Resources */ = {isa = PBXBuildFile; fileRef = 0A60B3C4BF43458FCE306C18 /* whisper-server */; };
 		BE836B53C2094B1A0CC0858E /* DoubleTapKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6B00235D9707085A43CA292 /* DoubleTapKey.swift */; };
@@ -83,6 +84,7 @@
 		6C601E327CB04D74E5AD1C9A /* HotkeyManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotkeyManager.swift; sourceTree = "<group>"; };
 		708161D3140BB0625429862C /* AppleTranslator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleTranslator.swift; sourceTree = "<group>"; };
 		82E49A420A4D311440C56A58 /* BatchTranscriber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchTranscriber.swift; sourceTree = "<group>"; };
+		8396F94D00E00EBAD974528C /* ColmeiaCompanion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColmeiaCompanion.swift; sourceTree = "<group>"; };
 		8753F3A52A7EB8E37D1BE41B /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		888388B0B045E88481C1043B /* DictationApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationApp.swift; sourceTree = "<group>"; };
 		8C9115276316585237DB37AB /* WhisperModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhisperModel.swift; sourceTree = "<group>"; };
@@ -151,6 +153,7 @@
 				82E49A420A4D311440C56A58 /* BatchTranscriber.swift */,
 				EF9E8461C7A7C20883564B35 /* CalendarCompanion.swift */,
 				B3309DCEE8D721DB76A576EA /* ClaudeTranslator.swift */,
+				8396F94D00E00EBAD974528C /* ColmeiaCompanion.swift */,
 				AE1290CAE439A7561A41F669 /* ContentView.swift */,
 				9CC2F41DD1EC09478B0C90CC /* DiarizationService.swift */,
 				888388B0B045E88481C1043B /* DictationApp.swift */,
@@ -299,6 +302,7 @@
 				7F946899CFC4B86993E709FD /* BatchTranscriber.swift in Sources */,
 				43DCAA7E6811B2A4759961F0 /* CalendarCompanion.swift in Sources */,
 				9E3581F6A34F8C41C9A898C3 /* ClaudeTranslator.swift in Sources */,
+				A4C556922F93AD9F10184C45 /* ColmeiaCompanion.swift in Sources */,
 				6FD1C879FBB99E9F3D5C539E /* ContentView.swift in Sources */,
 				BF40C10319683773C1EFBDD6 /* DiarizationService.swift in Sources */,
 				914EA6A02DC3169EC75C21A6 /* DictationApp.swift in Sources */,
